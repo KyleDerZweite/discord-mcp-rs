@@ -34,7 +34,16 @@ The bot itself is the trust boundary: invite it to a server and your agent has i
 
 ## Quickstart
 
-### 1. Install
+### 1. Create & invite your Discord bot
+
+1. Open the [Discord Developer Portal](https://discord.com/developers/applications) → **New Application** → **Bot** → copy your **Bot Token** (`DISCORD_TOKEN`).
+2. Under **Bot → Privileged Gateway Intents**, enable **Server Members Intent** (for `list_members`) and **Message Content Intent** (for `read_messages`), then save.
+3. Under **OAuth2 → URL Generator**, select scope `bot` and permission **Administrator**, open the generated URL, and invite the bot to your server.
+4. In Discord (**Server Settings → Roles**), drag the bot's role above any roles it should manage. Optionally enable **Developer Mode** ([Discord ID guide](https://support.discord.com/hc/en-us/articles/206346498-Where-can-I-find-my-User-Server-Message-ID)) and right-click your server → **Copy Server ID** for `DISCORD_DEFAULT_GUILD_ID`.
+
+Full walkthrough: [Discord Bot Setup](./docs/operations/01_discord_bot_setup.md).
+
+### 2. Install
 
 Download a prebuilt binary from [GitHub Releases](https://github.com/KyleDerZweite/discord-mcp-rs/releases), or build from source:
 
@@ -42,7 +51,7 @@ Download a prebuilt binary from [GitHub Releases](https://github.com/KyleDerZwei
 cargo install --git https://github.com/KyleDerZweite/discord-mcp-rs
 ```
 
-### 2. Configure (`stdio` — local agents & IDEs)
+### 3. Configure (`stdio` — local agents & IDEs)
 
 ```json
 {
@@ -58,7 +67,7 @@ cargo install --git https://github.com/KyleDerZweite/discord-mcp-rs
 }
 ```
 
-### 3. Configure (`streamable-http` — remote / server)
+### 4. Configure (`streamable-http` — remote / server)
 
 ```bash
 DISCORD_TOKEN="your-bot-token" \
@@ -70,7 +79,7 @@ discord-mcp-rs
 
 Connect your MCP client to `http://<host>:8080/mcp` with header `Authorization: Bearer your-secret-token`.
 
-### 4. Update
+### 5. Update
 
 ```bash
 discord-mcp-rs update          # download, verify SHA-256, and replace binary
@@ -90,6 +99,7 @@ discord-mcp-rs update --check  # check for a newer release without installing
 - [Glossary](./docs/internals/00_glossary.md)
 - [Architecture](./docs/internals/01_architecture.md)
 - [Development & Checks](./docs/operations/00_development.md)
+- [Discord Bot Setup](./docs/operations/01_discord_bot_setup.md)
 - [Discord Admin Agent Skill](./.agents/skills/discord-admin/SKILL.md)
 
 ## Contributing

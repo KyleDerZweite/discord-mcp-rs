@@ -1,9 +1,31 @@
 version: 2
 updates:
-  - package-ecosystem: github-actions
-    directory: /
+  - package-ecosystem: "github-actions"
+    directory: "/"
     schedule:
-      interval: weekly
+      interval: "weekly"
     groups:
-      actions:
-        patterns: ["*"]
+      github-actions:
+        patterns:
+          - "*"
+
+  - package-ecosystem: "cargo"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+    groups:
+      mcp-and-discord:
+        patterns:
+          - "rmcp*"
+          - "twilight-*"
+          - "schemars*"
+      runtime-and-http:
+        patterns:
+          - "tokio*"
+          - "axum*"
+          - "reqwest*"
+          - "tower*"
+      cargo-minor-patch:
+        update-types:
+          - "minor"
+          - "patch"

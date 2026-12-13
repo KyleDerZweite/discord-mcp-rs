@@ -1,0 +1,14 @@
+{
+  "scripts": {
+    "setup": {
+      "name": "Setup Worktree",
+      "command": "cargo fetch",
+      "runOnWorktreeCreate": true
+    },
+    "dev": {
+      "name": "Dev",
+      "command": "cargo test --all-targets",
+      "stopOnSettle": true
+    }
+  }
+}

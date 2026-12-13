@@ -1,34 +1,101 @@
-<p align="center"><img src=".github/readme/icon.png" width="80" height="80" alt="Plot seedling above two stacked layers" /></p>
-
-<h1 align="center">Plot</h1>
-
-<p align="center">A GitHub template for turning a project brief into a tested first change.</p>
-
 <p align="center">
-  <a href="https://github.com/KyleDerZweite/plot/generate"><strong>Use this template</strong></a> ·
-  <a href="#quick-start">Quick start</a> ·
-  <a href="AGENTS.md">Agent handoff</a> ·
-  <a href="SECURITY.md">Security</a>
+  <a href="https://kylehub.dev">
+    <img src="./assets/icon.png" width="80" height="80" alt="discord-mcp-rs icon" />
+  </a>
 </p>
 
-<p align="center"><img src=".github/readme/hero.webp" width="100%" alt="Define the outcome, use the template to create a repository and open a Project brief issue, then review the first PR against a test." /></p>
+<h1 align="center">discord-mcp-rs</h1>
 
-## Quick start
+<p align="center">Lean, token-efficient Discord MCP server in Rust for AI agents with their own admin bot.</p>
 
-1. Write down who will use the project and one result they can verify.
-2. Select **Use this template** and create a repository. Open a Project brief issue there.
-3. Give your agent the issue and the [handoff](AGENTS.md). Review the first PR against the outcome.
+<p align="center">
+  <a href="#quickstart"><strong>Quickstart</strong></a> ·
+  <a href="./docs/README.md">Docs</a> ·
+  <a href="https://kylehub.dev">Kyle Studios</a> ·
+  <a href="https://discord.gg/hAU3UdtyWr">Discord</a>
+</p>
 
-The template includes community policies, issue forms and a pull request template.
-Choose the language and build tools when you know what the first test requires.
+<p align="center">
+  <img src="./.github/readme/hero.webp" width="100%" alt="discord-mcp-rs banner" />
+</p>
 
-## Community
+`discord-mcp-rs` exposes 21 curated, token-efficient Discord administration tools over the Model Context Protocol (`rmcp`). Instead of wrapping 100+ raw REST endpoints, it gives AI agents structured discovery (`get_server_blueprint`), human-readable permissions, `#RRGGBB` colors, and string Snowflakes with zero precision loss.
 
-[Contributing](CONTRIBUTING.md) · [Code of Conduct](CODE_OF_CONDUCT.md) ·
-[Support](.github/SUPPORT.md) · [Accessibility](ACCESSIBILITY.md) ·
-[Security](SECURITY.md)
+The bot itself is the trust boundary: invite it to a server and your agent has immediate access without restarts or allowlist config. Soft behavioral guidelines (such as confirming destructive deletes) live in the reusable [agent skill](./.agents/skills/discord-admin/SKILL.md), not hardcoded in Rust.
+
+## What you get
+
+- **Dual MCP transport.** Run locally over `stdio` (logs strictly on `stderr`) or remotely over `streamable-http` with optional Bearer token auth.
+- **Fast REST-only core.** Built on `twilight-http` + `twilight-model` for instant `stdio` cold starts and built-in Discord rate-limit handling.
+- **One-call server discovery.** `get_server_blueprint` returns categories, channels, and roles as a compact sorted tree.
+- **Agent-friendly types.** Snowflakes are always strings, permissions use case-insensitive names (`VIEW_CHANNEL`, `MANAGE_CHANNELS`), and colors use `#RRGGBB`.
+- **Actionable errors & audit logs.** Optional `reason` on mutating tools and clear Discord error hints (e.g. role hierarchy on `50013`).
+- **Self-updating binary.** Run `discord-mcp-rs update` to upgrade from GitHub Releases with SHA-256 verification.
+
+## Quickstart
+
+### 1. Install
+
+Download a prebuilt binary from [GitHub Releases](https://github.com/KyleDerZweite/discord-mcp-rs/releases), or build from source:
+
+```bash
+cargo install --git https://github.com/KyleDerZweite/discord-mcp-rs
+```
+
+### 2. Configure (`stdio` — local agents & IDEs)
+
+```json
+{
+  "mcpServers": {
+    "discord": {
+      "command": "discord-mcp-rs",
+      "env": {
+        "DISCORD_TOKEN": "your-bot-token",
+        "DISCORD_DEFAULT_GUILD_ID": "123456789012345678"
+      }
+    }
+  }
+}
+```
+
+### 3. Configure (`streamable-http` — remote / server)
+
+```bash
+DISCORD_TOKEN="your-bot-token" \
+MCP_TRANSPORT=streamable-http \
+MCP_BIND=0.0.0.0:8080 \
+MCP_BEARER_TOKEN="your-secret-token" \
+discord-mcp-rs
+```
+
+Connect your MCP client to `http://<host>:8080/mcp` with header `Authorization: Bearer your-secret-token`.
+
+### 4. Update
+
+```bash
+discord-mcp-rs update          # download, verify SHA-256, and replace binary
+discord-mcp-rs update --check  # check for a newer release without installing
+```
+
+## Tools
+
+- **Discovery:** `list_guilds`, `get_server_blueprint`, `list_channels`, `get_channel`, `list_roles`, `list_members`, `read_messages`, `get_audit_log`
+- **Channels & Categories:** `create_channel`, `edit_channel`, `move_channels`, `set_channel_permissions`, `delete_channel`
+- **Roles & Members:** `create_role`, `edit_role`, `delete_role`, `manage_member_roles`
+- **Messaging & Threads:** `send_message`, `edit_message`, `delete_message`, `create_thread`
+
+## Documentation
+
+- [Docs index](./docs/README.md)
+- [Glossary](./docs/internals/00_glossary.md)
+- [Architecture](./docs/internals/01_architecture.md)
+- [Development & Checks](./docs/operations/00_development.md)
+- [Discord Admin Agent Skill](./.agents/skills/discord-admin/SKILL.md)
+
+## Contributing
+
+Issues and focused pull requests are welcome. See [CONTRIBUTING.md](./CONTRIBUTING.md) for scope and verification requirements, or join us on [Discord](https://discord.gg/hAU3UdtyWr).
 
 ## License
 
-[MIT](LICENSE) is the default. Review the license, copyright notice and
-private reporting channels before publishing a project based on Plot.
+MIT — see [LICENSE](./LICENSE).

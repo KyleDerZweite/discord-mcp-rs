@@ -1,22 +1,44 @@
-# Project handoff
+# discord-mcp-rs
 
-This checkout starts as an unconfigured Plot. Read the brief before editing.
-If product code already exists, audit it first and preserve its conventions.
+Lean, token-efficient Discord MCP server in Rust for AI agents with their own admin bot.
 
-On a new branch, replace this guide with the product goal, hard boundaries,
-known pitfalls, exact setup and check commands, and links to deeper docs.
-Build the smallest observable user outcome and a test for it. Run the same
-checks locally and in CI. Replace the README with a working quickstart.
-Replace both images in .github/readme/ (icon.png and hero.webp), their alt text,
-and the template link. Show a real example of the project in the hero.
-Record remaining decisions in the PR. Leave publishing and deployment to
-the repository owner unless explicitly authorized.
+## Product essence & non-negotiables
 
-## Community handoff
+- **Bot as trust boundary:** Never add hardcoded `ALLOWED_GUILD_IDS`, `READ_ONLY`, or forced `confirm` flags in Rust. Soft agent behavior lives in `.agents/skills/discord-admin/SKILL.md`.
+- **Token efficiency:** Return compact, structured JSON. Prefer curated tools over raw Discord REST mirrors.
+- **Strict `stdio` hygiene:** Every log line goes to `stderr`. Never write anything except MCP JSON-RPC to `stdout`.
+- **Safe Rust:** No `.unwrap()` in production paths. Format Discord API errors with status, code, and actionable hints.
+- **String Snowflakes:** Always accept and emit Discord IDs as `String` to avoid 64-bit JSON precision loss.
 
-Before publication, confirm the license and attribution with the owner.
-Set a working private reporting route. Add community links only when supplied.
-Retain the community links in the new README. Update the security scope,
-supported versions and accessibility notes to reflect the actual product.
-Add stack-specific Dependabot entries once the package manager is known.
-Retire the project brief form after bootstrap if it no longer serves a purpose.
+*A note from the maintainer:* Keep it small, fast, and boring. If a rule fights the task, say so loudly.
+
+## Terminology
+
+See [docs/internals/00_glossary.md](./docs/internals/00_glossary.md).
+
+## Ways to hurt yourself
+
+- **Writing to `stdout` in `stdio` mode:** Any `println!` or default `tracing` writer corrupts the MCP JSON-RPC stream.
+- **Breaking `schemars` 1.0 compatibility:** `rmcp` 3.13 uses `schemars` 1.0; keep parameter structs deriving `schemars::JsonSchema` cleanly.
+- **Adding hard guardrails:** Do not reintroduce allowlists or confirmation flags into the server binary.
+
+## Verifying
+
+Run before pushing:
+
+```bash
+cargo fmt --all -- --check
+cargo clippy --all-targets -- -D warnings
+cargo test --all-targets
+```
+
+Or via `just check`.
+
+## Read first
+
+| Area | Doc |
+| --- | --- |
+| Domain vocabulary | [docs/internals/00_glossary.md](./docs/internals/00_glossary.md) |
+| Boundaries & decisions | [docs/internals/01_architecture.md](./docs/internals/01_architecture.md) |
+| Local dev & checks | [docs/operations/00_development.md](./docs/operations/00_development.md) |
+| Agent behavior rules | [.agents/skills/discord-admin/SKILL.md](./.agents/skills/discord-admin/SKILL.md) |

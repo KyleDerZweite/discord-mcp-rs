@@ -14,8 +14,8 @@
 
 Still on the **Bot** page, scroll to **Privileged Gateway Intents** and enable:
 
-- **Server Members Intent** — required for `list_members`.
-- **Message Content Intent** — required for `read_messages` to return message text.
+- **Server Members Intent:** required for `list_members`.
+- **Message Content Intent:** required for `read_messages` to return message text.
 
 Click **Save Changes**.
 

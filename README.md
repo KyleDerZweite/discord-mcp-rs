@@ -51,7 +51,7 @@ Download a prebuilt binary from [GitHub Releases](https://github.com/KyleDerZwei
 cargo install --git https://github.com/KyleDerZweite/discord-mcp-rs
 ```
 
-### 3. Configure (`stdio` — local agents & IDEs)
+### 3. Configure (`stdio`, local agents & IDEs)
 
 ```json
 {
@@ -67,7 +67,7 @@ cargo install --git https://github.com/KyleDerZweite/discord-mcp-rs
 }
 ```
 
-### 4. Configure (`streamable-http` — remote / server)
+### 4. Configure (`streamable-http`, remote / server)
 
 ```bash
 DISCORD_TOKEN="your-bot-token" \
@@ -108,4 +108,4 @@ Issues and focused pull requests are welcome. See [CONTRIBUTING.md](./CONTRIBUTI
 
 ## License
 
-MIT — see [LICENSE](./LICENSE).
+MIT. See [LICENSE](./LICENSE).

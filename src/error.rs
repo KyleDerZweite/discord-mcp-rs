@@ -69,21 +69,19 @@ pub fn format_discord_error(err: twilight_http::Error) -> AppError {
 
 pub fn discord_error_hint(code: u64) -> Option<&'static str> {
     match code {
-        10003 => Some("Unknown channel — verify the channel_id snowflake."),
-        10004 => Some(
-            "Unknown guild — ensure the bot is invited to this server and guild_id is correct.",
-        ),
-        10007 => Some("Unknown member — verify the user_id is a member of this guild."),
-        10008 => Some("Unknown message — verify channel_id and message_id."),
-        10011 => Some("Unknown role — verify the role_id snowflake."),
-        50001 => {
-            Some("Missing Access — the bot cannot view this resource or lacks channel access.")
+        10003 => Some("Unknown channel: verify the channel_id snowflake."),
+        10004 => {
+            Some("Unknown guild: ensure the bot is invited to this server and guild_id is correct.")
         }
+        10007 => Some("Unknown member: verify the user_id is a member of this guild."),
+        10008 => Some("Unknown message: verify channel_id and message_id."),
+        10011 => Some("Unknown role: verify the role_id snowflake."),
+        50001 => Some("Missing Access: the bot cannot view this resource or lacks channel access."),
         50013 => Some(
-            "Missing Permissions — check bot permissions and role hierarchy (the bot's highest role must be above the target role/member).",
+            "Missing Permissions: check bot permissions and role hierarchy (the bot's highest role must be above the target role/member).",
         ),
         50035 => Some(
-            "Invalid Form Body — one or more field values violated Discord's validation limits.",
+            "Invalid Form Body: one or more field values violated Discord's validation limits.",
         ),
         _ => None,
     }

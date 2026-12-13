@@ -99,7 +99,8 @@ pub async fn run_update(check_only: bool) -> Result<()> {
             })
             .with_context(|| format!("checksums.txt missing entry for {asset_name}"))?;
 
-        let actual = format!("{:x}", Sha256::digest(&archive_bytes));
+        let digest = Sha256::digest(&archive_bytes);
+        let actual: String = digest.iter().map(|b| format!("{b:02x}")).collect();
         if !actual.eq_ignore_ascii_case(expected) {
             bail!("checksum mismatch for {asset_name}: expected {expected}, got {actual}");
         }

@@ -11,7 +11,7 @@
 <p align="center">
   <a href="#quickstart"><strong>Quickstart</strong></a> ·
   <a href="./docs/README.md">Docs</a> ·
-  <a href="https://kylehub.dev">Kyle Studios</a> ·
+  <a href="https://kylehub.dev">Kyle Hub</a> ·
   <a href="https://discord.gg/hAU3UdtyWr">Discord</a>
 </p>
 
@@ -19,7 +19,11 @@
   <img src="./.github/readme/hero.webp" width="100%" alt="discord-mcp-rs banner" />
 </p>
 
-21 curated Discord administration tools over MCP (`rmcp`), built on `twilight-http`. The bot itself is the trust boundary; soft agent guidelines live in the [discord-admin skill](./.agents/skills/discord-admin/SKILL.md).
+**discord-mcp-rs** is an open-source (MIT) REST-only Rust MCP server (`rmcp`,
+`twilight-http`, Rust 1.89+) that gives AI agents with their own admin bot 21
+curated Discord administration tools over `stdio` or `streamable-http`. The bot
+itself is the trust boundary; soft agent guidelines live in the
+[discord-admin skill](./.agents/skills/discord-admin/SKILL.md).
 
 ## What you get
 

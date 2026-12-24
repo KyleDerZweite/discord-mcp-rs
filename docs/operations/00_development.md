@@ -8,9 +8,8 @@
 ## Local checks
 
 ```bash
-cargo fmt --all -- --check
-cargo clippy --all-targets -- -D warnings
-cargo test --all-targets
+just check-changed   # fmt check, clippy, and tests
+just check-all       # full CI gate (check-changed + release build)
 ```
 
 ## Running locally

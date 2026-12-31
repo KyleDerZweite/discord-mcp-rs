@@ -2,29 +2,32 @@ set shell := ["bash", "-euo", "pipefail", "-c"]
 
 # Idempotent initial / worktree setup
 setup:
-    cargo fetch
+    cargo fetch --locked
 
 # Run locally over stdio
 dev:
-    cargo run -- --transport stdio
+    cargo run --locked -- --transport stdio
 
 # Fast local check gate
-check:
-    cargo fmt --all -- --check
-    cargo clippy --all-targets -- -D warnings
-    cargo test --all-targets
+check-changed: lint test
+
+alias check := check-changed
+
+# Full check gate (matches CI)
+check-all: check-changed build
 
 fmt:
     cargo fmt --all
 
 lint:
-    cargo clippy --all-targets -- -D warnings
+    cargo fmt --all -- --check
+    cargo clippy --locked --all-targets -- -D warnings
 
 test:
-    cargo test --all-targets
+    cargo test --locked --all-targets
 
 build:
-    cargo build --release
+    cargo build --locked --release
 
 clean:
     cargo clean

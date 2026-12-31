@@ -77,6 +77,13 @@ fn parse_channel_kind(raw: &str) -> Result<ChannelType, AppError> {
     }
 }
 
+/// Parse a batch of role ID strings, converting failures to MCP params errors.
+fn parse_role_ids(raw: &[String], field: &str) -> Result<Vec<Id<RoleMarker>>, McpError> {
+    raw.iter()
+        .map(|value| parse_id::<RoleMarker>(value, field).map_err(AppError::into_mcp))
+        .collect()
+}
+
 #[derive(Debug, Serialize)]
 struct CompactOverwrite {
     id: String,
@@ -662,6 +669,14 @@ impl DiscordMcpServer {
         &self,
         Parameters(params): Parameters<ReadMessagesParams>,
     ) -> Result<CallToolResult, McpError> {
+        if params.before.is_some() && params.after.is_some() {
+            return Err(AppError::InvalidInput(
+                "pass only one of `before` or `after`; they are mutually exclusive pagination cursors"
+                    .into(),
+            )
+            .into_mcp());
+        }
+
         let channel_id = parse_id::<ChannelMarker>(&params.channel_id, "channel_id")
             .map_err(AppError::into_mcp)?;
         let limit = params.limit.unwrap_or(25).clamp(1, 100);
@@ -1106,10 +1121,16 @@ impl DiscordMcpServer {
         let user_id =
             parse_id::<UserMarker>(&params.user_id, "user_id").map_err(AppError::into_mcp)?;
 
-        let mut added = Vec::new();
-        for raw_role in params.add_roles.unwrap_or_default() {
-            let role_id =
-                parse_id::<RoleMarker>(&raw_role, "add_roles").map_err(AppError::into_mcp)?;
+        // Validate every role ID before any API call so one malformed entry in a
+        // batch cannot leave a member with a partially applied role change.
+        let add_role_ids = parse_role_ids(params.add_roles.as_deref().unwrap_or(&[]), "add_roles")?;
+        let remove_role_ids = parse_role_ids(
+            params.remove_roles.as_deref().unwrap_or(&[]),
+            "remove_roles",
+        )?;
+
+        let mut added = Vec::with_capacity(add_role_ids.len());
+        for role_id in add_role_ids {
             let mut req = self
                 .discord
                 .add_guild_member_role(guild_id, user_id, role_id);
@@ -1120,10 +1141,8 @@ impl DiscordMcpServer {
             added.push(format_id(role_id));
         }
 
-        let mut removed = Vec::new();
-        for raw_role in params.remove_roles.unwrap_or_default() {
-            let role_id =
-                parse_id::<RoleMarker>(&raw_role, "remove_roles").map_err(AppError::into_mcp)?;
+        let mut removed = Vec::with_capacity(remove_role_ids.len());
+        for role_id in remove_role_ids {
             let mut req = self
                 .discord
                 .remove_guild_member_role(guild_id, user_id, role_id);

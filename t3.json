@@ -2,12 +2,12 @@
   "scripts": {
     "setup": {
       "name": "Setup Worktree",
-      "command": "cargo fetch",
+      "command": "cargo fetch --locked",
       "runOnWorktreeCreate": true
     },
     "dev": {
       "name": "Dev",
-      "command": "cargo test --all-targets",
+      "command": "cargo test --locked --all-targets",
       "stopOnSettle": true
     }
   }

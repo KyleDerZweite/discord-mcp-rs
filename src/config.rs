@@ -107,4 +107,13 @@ impl ServerConfig {
             bearer_token,
         })
     }
+
+    /// True when the HTTP transport listens on a non-loopback address without
+    /// any bearer authentication. Such a deployment lets every host that can
+    /// reach the port drive the bot, so callers should warn loudly.
+    pub fn is_unauthenticated_network_exposure(&self) -> bool {
+        self.transport == TransportMode::StreamableHttp
+            && self.bearer_token.is_none()
+            && !self.bind.ip().is_loopback()
+    }
 }

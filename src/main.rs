@@ -43,6 +43,15 @@ async fn main() -> Result<()> {
     let config = ServerConfig::from_cli(&cli)?;
     let discord = Arc::new(DiscordClient::new(config.discord_token.clone()));
 
+    if config.is_unauthenticated_network_exposure() {
+        tracing::warn!(
+            bind = %config.bind,
+            "streamable-http is reachable from the network without MCP_BEARER_TOKEN; \
+             any client that can reach this port can control the bot. Set \
+             MCP_BEARER_TOKEN or bind MCP_BIND to 127.0.0.1."
+        );
+    }
+
     match config.transport {
         TransportMode::Stdio => run_stdio(discord, config.default_guild_id).await,
         TransportMode::StreamableHttp => run_streamable_http(discord, config).await,

@@ -1,0 +1,25 @@
+# Build artifacts and temporary Rust files
+target/
+**/*.rs.bk
+
+# VCS, CI and agent metadata are not needed inside the image
+.git/
+.github/
+.agents/
+.claude/
+
+# Local environment files can contain the Discord token
+.env
+.env.*
+!.env.example
+
+# Documentation, tests and marketing assets are not needed to build the binary
+docs/
+tests/
+assets/
+*.md
+
+# Editor and OS cruft
+.vscode/
+.idea/
+.DS_Store

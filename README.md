@@ -45,7 +45,7 @@ Create a bot in the [Discord Developer Portal](https://discord.com/developers/ap
 Download a prebuilt binary from [GitHub Releases](https://github.com/KyleDerZweite/discord-mcp-rs/releases), or build from source:
 
 ```bash
-cargo install --git https://github.com/KyleDerZweite/discord-mcp-rs
+cargo install --locked --git https://github.com/KyleDerZweite/discord-mcp-rs
 ```
 
 ### 3. Configure (`stdio`, local agents & IDEs)
@@ -75,6 +75,8 @@ discord-mcp-rs
 ```
 
 Connect your MCP client to `http://<host>:8080/mcp` with header `Authorization: Bearer your-secret-token`.
+
+Without `MCP_BEARER_TOKEN` the endpoint is unauthenticated. Keep `MCP_BIND` on `127.0.0.1` for local use, or set a strong bearer token before binding to `0.0.0.0`; the server logs a warning when it starts exposed without one.
 
 ### 5. Update
 

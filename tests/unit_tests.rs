@@ -1,4 +1,7 @@
+use std::net::SocketAddr;
+
 use discord_mcp_rs::blueprint::build_server_blueprint;
+use discord_mcp_rs::config::{ServerConfig, TransportMode};
 use discord_mcp_rs::mappers::color::{format_hex_color, parse_hex_color};
 use discord_mcp_rs::mappers::permissions::{format_permissions, parse_permissions};
 use discord_mcp_rs::mappers::snowflake::{format_id, parse_id};
@@ -151,4 +154,36 @@ fn server_blueprint_builds_sorted_tree() {
     assert_eq!(role_names, vec!["Admin", "Mod", "@everyone"]);
     assert_eq!(bp.roles[0].color, "#E06C43");
     assert_eq!(bp.roles[0].permissions, vec!["ADMINISTRATOR"]);
+}
+
+fn test_config(bind: &str, transport: TransportMode, token: Option<&str>) -> ServerConfig {
+    ServerConfig {
+        discord_token: "test-token".to_owned(),
+        default_guild_id: None,
+        transport,
+        bind: bind.parse::<SocketAddr>().expect("valid socket address"),
+        bearer_token: token.map(str::to_owned),
+    }
+}
+
+#[test]
+fn unauthenticated_network_exposure_detection() {
+    let exposed = test_config("0.0.0.0:8080", TransportMode::StreamableHttp, None);
+    assert!(exposed.is_unauthenticated_network_exposure());
+
+    let loopback = test_config("127.0.0.1:8080", TransportMode::StreamableHttp, None);
+    assert!(!loopback.is_unauthenticated_network_exposure());
+
+    let authenticated = test_config(
+        "0.0.0.0:8080",
+        TransportMode::StreamableHttp,
+        Some("secret"),
+    );
+    assert!(!authenticated.is_unauthenticated_network_exposure());
+
+    let stdio = test_config("0.0.0.0:8080", TransportMode::Stdio, None);
+    assert!(!stdio.is_unauthenticated_network_exposure());
+
+    let ipv6_loopback = test_config("[::1]:8080", TransportMode::StreamableHttp, None);
+    assert!(!ipv6_loopback.is_unauthenticated_network_exposure());
 }
